@@ -20,14 +20,27 @@ const TEXT = LINES.join("\n");
 
 // The gate allows 1 to 1000 Unicode code points, not only white
 // space. Fail loudly instead of writing an entry the judge will
-// never see.
-const codePoints = [...TEXT].length;
-if (codePoints < 1 || codePoints > 1000 || TEXT.trim().length === 0) {
-  throw new Error(`entry text must be 1-1000 code points, got ${codePoints}`);
+// never see. The brief fixes this entry at exactly 304 code
+// points across its four lines, so check the total and each line.
+const EXPECTED_CODE_POINTS = 304;
+const EXPECTED_LINE_COUNT = 4;
+
+function validate(text: string): void {
+  const codePoints = [...text].length;
+  if (codePoints < 1 || codePoints > 1000 || text.trim().length === 0) {
+    throw new Error(`entry text must be 1-1000 code points, got ${codePoints}`);
+  }
+  if (codePoints !== EXPECTED_CODE_POINTS) {
+    throw new Error(
+      `entry text must be exactly ${EXPECTED_CODE_POINTS} code points, got ${codePoints}`,
+    );
+  }
+  if (text.split("\n").length !== EXPECTED_LINE_COUNT) {
+    throw new Error(`entry text must have ${EXPECTED_LINE_COUNT} lines`);
+  }
 }
-if (codePoints !== 304) {
-  throw new Error(`entry text must be exactly 304 code points, got ${codePoints}`);
-}
+
+validate(TEXT);
 
 function outputPath(): string {
   const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
